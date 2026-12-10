@@ -1,3 +1,4 @@
+import { $ } from "bun";
 import { compile, type JSONSchema } from "json-schema-to-typescript";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -61,6 +62,8 @@ await writeFile(
   "utf8"
 );
 
+await $`bun fmt ${path.join(outDir, "openapi.ts")}`;
+
 const wsDoc = wsSpec as {
   $defs?: Record<string, JSONSchema>;
 };
@@ -81,6 +84,8 @@ const wsTypes = await compile(wsRootSchema, "BusyHourWebSocketTypes", {
   additionalProperties: false,
 });
 await writeFile(path.join(outDir, "ws.ts"), `${HEADER}${wsTypes}`, "utf8");
+
+await $`bun fmt ${path.join(outDir, "ws.ts")}`;
 
 console.log(
   `Generated OpenAPI + WebSocket types in ${outDir} from ${fromDir ?? baseUrl}`
