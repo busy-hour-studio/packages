@@ -1,15 +1,17 @@
 {
-  "name": "examples",
+  "name": "busyhour-packages",
   "private": true,
   "type": "module",
   "packageManager": "bun@1.4.4",
   "workspaces": [
     "packages/*",
-    "apps/*"
+    "tools/*"
   ],
   "scripts": {
     "prepare": "husky",
+    "codegen": "bun run --filter '*' --if-present codegen",
     "typecheck": "bun run --filter '*' --if-present typecheck",
+    "test": "bun run --filter '*' --if-present test",
     "build": "bun run --filter '*' --if-present build",
     "lint": "eslint .",
     "format": "prettier --write .",
