@@ -12,7 +12,7 @@
     "codegen": "bun run --filter '*' --if-present codegen",
     "typecheck": "bun run --filter '*' --if-present typecheck",
     "test": "bun run --filter '*' --if-present test",
-    "build": "bun run --filter '*' --if-present build",
+    "build": "bun run bin/build.ts",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check ."

@@ -6,10 +6,16 @@
   "description": "Shared tsdown + TypeScript declaration builder for BusyHour SDK packages.",
   "exports": {
     ".": {
-      "types": "./src/index.ts",
-      "default": "./src/index.ts"
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
     }
   },
+  "scripts": {
+    "build": "bun run build.ts"
+  },
+  "files": [
+    "dist"
+  ],
   "dependencies": {
     "tsdown": "0.23.7"
   }
