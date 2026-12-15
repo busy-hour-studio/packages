@@ -20,6 +20,8 @@ export {
 export type { components, operations, paths } from "./generated/openapi";
 export type {
   BusyHourWebSocketTypes,
+  CallRealtimeClientMessage,
+  CallRealtimeEvent,
   RealtimeClientMessage,
   RealtimeEvent,
 } from "./generated/ws";

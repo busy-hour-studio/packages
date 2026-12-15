@@ -214,10 +214,75 @@ export type RealtimeClientMessage =
         sequence: number;
       };
     };
+export type CallRealtimeEvent =
+  | {
+      event: "call.participant_joined";
+      call: {
+        id: string;
+        projectId: string;
+        conversationId: string;
+        initiatorUserId: string | null;
+        media: "audio" | "video";
+        status: "ringing" | "active" | "ended";
+        endReason:
+          | (
+              | "completed"
+              | "missed"
+              | "declined"
+              | "insufficient_balance"
+              | "quota_exhausted"
+              | "max_duration"
+              | "error"
+            )
+          | null;
+        startedAt: string | null;
+        endedAt: string | null;
+        deadlineAt: string | null;
+        billedParticipantMinutes: number;
+        createdAt: string;
+      };
+      userId: string;
+    }
+  | {
+      event: "call.participant_left";
+      call: {
+        id: string;
+        projectId: string;
+        conversationId: string;
+        initiatorUserId: string | null;
+        media: "audio" | "video";
+        status: "ringing" | "active" | "ended";
+        endReason:
+          | (
+              | "completed"
+              | "missed"
+              | "declined"
+              | "insufficient_balance"
+              | "quota_exhausted"
+              | "max_duration"
+              | "error"
+            )
+          | null;
+        startedAt: string | null;
+        endedAt: string | null;
+        deadlineAt: string | null;
+        billedParticipantMinutes: number;
+        createdAt: string;
+      };
+      userId: string;
+    }
+  | {
+      event: "call.ended";
+      callId: string;
+      reason: string;
+    };
+export type CallRealtimeClientMessage = "ping";
 
 export interface BusyHourWebSocketTypes {
   serverToClient: RealtimeEvent;
   clientToServer: RealtimeClientMessage;
+  callServerToClient: CallRealtimeEvent;
+  callClientToServer: CallRealtimeClientMessage;
   error: WireError;
 }
 export interface SchemaDef0 {

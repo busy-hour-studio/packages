@@ -70,10 +70,22 @@ const wsDoc = wsSpec as {
 const wsRootSchema: JSONSchema = {
   type: "object",
   additionalProperties: false,
-  required: ["serverToClient", "clientToServer", "error"],
+  required: [
+    "serverToClient",
+    "clientToServer",
+    ...(wsDoc.$defs?.CallRealtimeEvent ? ["callServerToClient"] : []),
+    ...(wsDoc.$defs?.CallRealtimeClientMessage ? ["callClientToServer"] : []),
+    "error",
+  ],
   properties: {
     serverToClient: { $ref: "#/$defs/RealtimeEvent" },
     clientToServer: { $ref: "#/$defs/RealtimeClientMessage" },
+    ...(wsDoc.$defs?.CallRealtimeEvent
+      ? { callServerToClient: { $ref: "#/$defs/CallRealtimeEvent" } }
+      : {}),
+    ...(wsDoc.$defs?.CallRealtimeClientMessage
+      ? { callClientToServer: { $ref: "#/$defs/CallRealtimeClientMessage" } }
+      : {}),
     error: { $ref: "#/$defs/WireError" },
   },
   $defs: wsDoc.$defs,

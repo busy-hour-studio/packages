@@ -138,6 +138,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
+    /** Decline a ringing call. */
     post: operations["post-v1-calls-CallId-decline"];
     delete?: never;
     options?: never;
@@ -154,6 +155,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
+    /** End a call for all participants. */
     post: operations["post-v1-calls-CallId-end"];
     delete?: never;
     options?: never;
@@ -170,6 +172,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
+    /** Join an active or ringing call. */
     post: operations["post-v1-calls-CallId-join"];
     delete?: never;
     options?: never;
@@ -186,6 +189,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
+    /** Leave a call (ends the call when the last participant leaves). */
     post: operations["post-v1-calls-CallId-leave"];
     delete?: never;
     options?: never;
@@ -201,6 +205,7 @@ export interface paths {
       cookie?: never;
     };
     get?: never;
+    /** Complete WebRTC SDP renegotiation with the Cloudflare SFU. */
     put: operations["put-v1-calls-CallId-sfu-renegotiate"];
     post?: never;
     delete?: never;
@@ -218,6 +223,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
+    /** Push local tracks or pull remote tracks via the Cloudflare SFU. */
     post: operations["post-v1-calls-CallId-sfu-tracks"];
     delete?: never;
     options?: never;
@@ -233,6 +239,7 @@ export interface paths {
       cookie?: never;
     };
     get?: never;
+    /** Close tracks on the participant's Cloudflare SFU session. */
     put: operations["put-v1-calls-CallId-sfu-tracks-close"];
     post?: never;
     delete?: never;
@@ -250,6 +257,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
+    /** Issue short-lived TURN ICE server credentials for a call. */
     post: operations["post-v1-calls-CallId-turn"];
     delete?: never;
     options?: never;
@@ -340,6 +348,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
+    /** Start a voice or video call in a conversation. */
     post: operations["post-v1-conversations-ConversationId-calls"];
     delete?: never;
     options?: never;
@@ -354,6 +363,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
+    /** Get the currently active or ringing call in a conversation. */
     get: operations["get-v1-conversations-ConversationId-calls-active"];
     put?: never;
     post?: never;
@@ -2099,6 +2109,86 @@ export interface components {
       type: "user" | "system";
       updatedAt: string;
     };
+    SchemaDef10: {
+      attachments: unknown[];
+      body: string;
+      /** Format: uuid */
+      conversationId: string;
+      createdAt: string;
+      deletedAt: string | null;
+      editedAt: string | null;
+      event: {
+        /** @enum {string} */
+        name:
+          | "member.added"
+          | "member.removed"
+          | "member.role_changed"
+          | "conversation.updated";
+        params: {
+          [key: string]: unknown;
+        };
+      } | null;
+      externalId: string;
+      /** Format: uuid */
+      id: string;
+      mentions: string[] | null;
+      quote: components["schemas"]["SchemaDef10"] | null;
+      reactionCounts: {
+        [key: string]: number;
+      };
+      sender: {
+        avatarUrl: string | null;
+        displayName: string | null;
+        externalId: string;
+        /** Format: uuid */
+        id: string;
+      } | null;
+      senderId: string | null;
+      sequence: number;
+      /** @enum {string} */
+      type: "user" | "system";
+      updatedAt: string;
+    };
+    SchemaDef11: {
+      attachments: unknown[];
+      body: string;
+      /** Format: uuid */
+      conversationId: string;
+      createdAt: string;
+      deletedAt: string | null;
+      editedAt: string | null;
+      event: {
+        /** @enum {string} */
+        name:
+          | "member.added"
+          | "member.removed"
+          | "member.role_changed"
+          | "conversation.updated";
+        params: {
+          [key: string]: unknown;
+        };
+      } | null;
+      externalId: string;
+      /** Format: uuid */
+      id: string;
+      mentions: string[] | null;
+      quote: components["schemas"]["SchemaDef11"] | null;
+      reactionCounts: {
+        [key: string]: number;
+      };
+      sender: {
+        avatarUrl: string | null;
+        displayName: string | null;
+        externalId: string;
+        /** Format: uuid */
+        id: string;
+      } | null;
+      senderId: string | null;
+      sequence: number;
+      /** @enum {string} */
+      type: "user" | "system";
+      updatedAt: string;
+    };
     WireError: {
       error: {
         /** @enum {string} */
@@ -2940,12 +3030,36 @@ export interface operations {
           "application/json": components["schemas"]["WireError"];
         };
       };
-      /** @description No content */
-      204: {
+      /** @description Success */
+      200: {
         headers: {
           [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          "application/json": {
+            data: {
+              counts: {
+                [key: string]: number;
+              };
+              reaction: {
+                createdAt: string;
+                data: {
+                  [key: string]: unknown;
+                };
+                /** Format: uuid */
+                id: string;
+                score: number;
+                /** Format: uuid */
+                targetId: string;
+                /** @enum {string} */
+                targetType: "activity" | "comment" | "message";
+                type: string;
+                /** Format: uuid */
+                userId: string;
+              } | null;
+            };
+          };
+        };
       };
     };
   };
@@ -3117,7 +3231,54 @@ export interface operations {
         headers: {
           [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          "application/json": {
+            data: {
+              call: {
+                billedParticipantMinutes: number;
+                /** Format: uuid */
+                conversationId: string;
+                createdAt: string;
+                deadlineAt: string | null;
+                endedAt: string | null;
+                endReason:
+                  | (
+                      | "completed"
+                      | "missed"
+                      | "declined"
+                      | "insufficient_balance"
+                      | "quota_exhausted"
+                      | "max_duration"
+                      | "error"
+                    )
+                  | null;
+                /** Format: uuid */
+                id: string;
+                initiatorUserId: string | null;
+                /** @enum {string} */
+                media: "audio" | "video";
+                /** Format: uuid */
+                projectId: string;
+                startedAt: string | null;
+                /** @enum {string} */
+                status: "ringing" | "active" | "ended";
+              };
+              participants: {
+                billedMinutes: number;
+                /** Format: uuid */
+                callId: string;
+                /** Format: uuid */
+                id: string;
+                joinedAt: string;
+                lastSeenAt: string;
+                leftAt: string | null;
+                sfuSessionId: string | null;
+                /** Format: uuid */
+                userId: string;
+              }[];
+            };
+          };
+        };
       };
     };
   };
@@ -3146,7 +3307,54 @@ export interface operations {
         headers: {
           [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          "application/json": {
+            data: {
+              call: {
+                billedParticipantMinutes: number;
+                /** Format: uuid */
+                conversationId: string;
+                createdAt: string;
+                deadlineAt: string | null;
+                endedAt: string | null;
+                endReason:
+                  | (
+                      | "completed"
+                      | "missed"
+                      | "declined"
+                      | "insufficient_balance"
+                      | "quota_exhausted"
+                      | "max_duration"
+                      | "error"
+                    )
+                  | null;
+                /** Format: uuid */
+                id: string;
+                initiatorUserId: string | null;
+                /** @enum {string} */
+                media: "audio" | "video";
+                /** Format: uuid */
+                projectId: string;
+                startedAt: string | null;
+                /** @enum {string} */
+                status: "ringing" | "active" | "ended";
+              };
+              participants: {
+                billedMinutes: number;
+                /** Format: uuid */
+                callId: string;
+                /** Format: uuid */
+                id: string;
+                joinedAt: string;
+                lastSeenAt: string;
+                leftAt: string | null;
+                sfuSessionId: string | null;
+                /** Format: uuid */
+                userId: string;
+              }[];
+            };
+          };
+        };
       };
     };
   };
@@ -3159,7 +3367,17 @@ export interface operations {
       };
       cookie?: never;
     };
-    requestBody?: never;
+    requestBody: {
+      content: {
+        "application/json": {
+          sessionDescription?: {
+            sdp: string;
+            /** @enum {string} */
+            type: "offer" | "answer";
+          };
+        };
+      };
+    };
     responses: {
       /** @description Wire error ({ error: { code, message } }) */
       "4XX": {
@@ -3175,7 +3393,60 @@ export interface operations {
         headers: {
           [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          "application/json": {
+            data: {
+              call: {
+                billedParticipantMinutes: number;
+                /** Format: uuid */
+                conversationId: string;
+                createdAt: string;
+                deadlineAt: string | null;
+                endedAt: string | null;
+                endReason:
+                  | (
+                      | "completed"
+                      | "missed"
+                      | "declined"
+                      | "insufficient_balance"
+                      | "quota_exhausted"
+                      | "max_duration"
+                      | "error"
+                    )
+                  | null;
+                /** Format: uuid */
+                id: string;
+                initiatorUserId: string | null;
+                /** @enum {string} */
+                media: "audio" | "video";
+                /** Format: uuid */
+                projectId: string;
+                startedAt: string | null;
+                /** @enum {string} */
+                status: "ringing" | "active" | "ended";
+              };
+              participants: {
+                billedMinutes: number;
+                /** Format: uuid */
+                callId: string;
+                /** Format: uuid */
+                id: string;
+                joinedAt: string;
+                lastSeenAt: string;
+                leftAt: string | null;
+                sfuSessionId: string | null;
+                /** Format: uuid */
+                userId: string;
+              }[];
+              sessionDescription?: {
+                sdp: string;
+                /** @enum {string} */
+                type: "offer" | "answer";
+              };
+              sfuSessionId?: string | null;
+            };
+          };
+        };
       };
     };
   };
@@ -3204,7 +3475,54 @@ export interface operations {
         headers: {
           [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          "application/json": {
+            data: {
+              call: {
+                billedParticipantMinutes: number;
+                /** Format: uuid */
+                conversationId: string;
+                createdAt: string;
+                deadlineAt: string | null;
+                endedAt: string | null;
+                endReason:
+                  | (
+                      | "completed"
+                      | "missed"
+                      | "declined"
+                      | "insufficient_balance"
+                      | "quota_exhausted"
+                      | "max_duration"
+                      | "error"
+                    )
+                  | null;
+                /** Format: uuid */
+                id: string;
+                initiatorUserId: string | null;
+                /** @enum {string} */
+                media: "audio" | "video";
+                /** Format: uuid */
+                projectId: string;
+                startedAt: string | null;
+                /** @enum {string} */
+                status: "ringing" | "active" | "ended";
+              };
+              participants: {
+                billedMinutes: number;
+                /** Format: uuid */
+                callId: string;
+                /** Format: uuid */
+                id: string;
+                joinedAt: string;
+                lastSeenAt: string;
+                leftAt: string | null;
+                sfuSessionId: string | null;
+                /** Format: uuid */
+                userId: string;
+              }[];
+            };
+          };
+        };
       };
     };
   };
@@ -3217,7 +3535,17 @@ export interface operations {
       };
       cookie?: never;
     };
-    requestBody?: never;
+    requestBody: {
+      content: {
+        "application/json": {
+          sessionDescription: {
+            sdp: string;
+            /** @enum {string} */
+            type: "offer" | "answer";
+          };
+        };
+      };
+    };
     responses: {
       /** @description Wire error ({ error: { code, message } }) */
       "4XX": {
@@ -3233,7 +3561,17 @@ export interface operations {
         headers: {
           [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          "application/json": {
+            data: {
+              sessionDescription?: {
+                sdp: string;
+                /** @enum {string} */
+                type: "offer" | "answer";
+              };
+            };
+          };
+        };
       };
     };
   };
@@ -3246,7 +3584,25 @@ export interface operations {
       };
       cookie?: never;
     };
-    requestBody?: never;
+    requestBody: {
+      content: {
+        "application/json": {
+          autoDiscover?: boolean;
+          sessionDescription?: {
+            sdp: string;
+            /** @enum {string} */
+            type: "offer" | "answer";
+          };
+          tracks: {
+            /** @enum {string} */
+            location: "local" | "remote";
+            mid?: string;
+            sessionId?: string;
+            trackName: string;
+          }[];
+        };
+      };
+    };
     responses: {
       /** @description Wire error ({ error: { code, message } }) */
       "4XX": {
@@ -3262,7 +3618,27 @@ export interface operations {
         headers: {
           [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          "application/json": {
+            data: {
+              requiresImmediateRenegotiation: boolean;
+              sessionDescription?: {
+                sdp: string;
+                /** @enum {string} */
+                type: "offer" | "answer";
+              };
+              tracks: {
+                errorCode?: string;
+                errorDescription?: string;
+                /** @enum {string} */
+                location: "local" | "remote";
+                mid?: string;
+                sessionId?: string;
+                trackName: string;
+              }[];
+            };
+          };
+        };
       };
     };
   };
@@ -3275,7 +3651,21 @@ export interface operations {
       };
       cookie?: never;
     };
-    requestBody?: never;
+    requestBody: {
+      content: {
+        "application/json": {
+          force?: boolean;
+          sessionDescription?: {
+            sdp: string;
+            /** @enum {string} */
+            type: "offer" | "answer";
+          };
+          tracks: {
+            mid: string;
+          }[];
+        };
+      };
+    };
     responses: {
       /** @description Wire error ({ error: { code, message } }) */
       "4XX": {
@@ -3291,7 +3681,27 @@ export interface operations {
         headers: {
           [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          "application/json": {
+            data: {
+              requiresImmediateRenegotiation: boolean;
+              sessionDescription?: {
+                sdp: string;
+                /** @enum {string} */
+                type: "offer" | "answer";
+              };
+              tracks: {
+                errorCode?: string;
+                errorDescription?: string;
+                /** @enum {string} */
+                location: "local" | "remote";
+                mid?: string;
+                sessionId?: string;
+                trackName: string;
+              }[];
+            };
+          };
+        };
       };
     };
   };
@@ -3304,7 +3714,13 @@ export interface operations {
       };
       cookie?: never;
     };
-    requestBody?: never;
+    requestBody: {
+      content: {
+        "application/json": {
+          ttlSeconds?: number;
+        };
+      };
+    };
     responses: {
       /** @description Wire error ({ error: { code, message } }) */
       "4XX": {
@@ -3320,7 +3736,17 @@ export interface operations {
         headers: {
           [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          "application/json": {
+            data: {
+              iceServers: {
+                credential?: string;
+                urls: string[];
+                username?: string;
+              }[];
+            };
+          };
+        };
       };
     };
   };
@@ -3670,12 +4096,36 @@ export interface operations {
           "application/json": components["schemas"]["WireError"];
         };
       };
-      /** @description No content */
-      204: {
+      /** @description Success */
+      200: {
         headers: {
           [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          "application/json": {
+            data: {
+              counts: {
+                [key: string]: number;
+              };
+              reaction: {
+                createdAt: string;
+                data: {
+                  [key: string]: unknown;
+                };
+                /** Format: uuid */
+                id: string;
+                score: number;
+                /** Format: uuid */
+                targetId: string;
+                /** @enum {string} */
+                targetType: "activity" | "comment" | "message";
+                type: string;
+                /** Format: uuid */
+                userId: string;
+              } | null;
+            };
+          };
+        };
       };
     };
   };
@@ -3997,7 +4447,19 @@ export interface operations {
       };
       cookie?: never;
     };
-    requestBody?: never;
+    requestBody: {
+      content: {
+        "application/json": {
+          /** @enum {string} */
+          media: "audio" | "video";
+          sessionDescription?: {
+            sdp: string;
+            /** @enum {string} */
+            type: "offer" | "answer";
+          };
+        };
+      };
+    };
     responses: {
       /** @description Wire error ({ error: { code, message } }) */
       "4XX": {
@@ -4008,12 +4470,65 @@ export interface operations {
           "application/json": components["schemas"]["WireError"];
         };
       };
-      /** @description Success */
-      200: {
+      /** @description Created */
+      201: {
         headers: {
           [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          "application/json": {
+            data: {
+              call: {
+                billedParticipantMinutes: number;
+                /** Format: uuid */
+                conversationId: string;
+                createdAt: string;
+                deadlineAt: string | null;
+                endedAt: string | null;
+                endReason:
+                  | (
+                      | "completed"
+                      | "missed"
+                      | "declined"
+                      | "insufficient_balance"
+                      | "quota_exhausted"
+                      | "max_duration"
+                      | "error"
+                    )
+                  | null;
+                /** Format: uuid */
+                id: string;
+                initiatorUserId: string | null;
+                /** @enum {string} */
+                media: "audio" | "video";
+                /** Format: uuid */
+                projectId: string;
+                startedAt: string | null;
+                /** @enum {string} */
+                status: "ringing" | "active" | "ended";
+              };
+              participants: {
+                billedMinutes: number;
+                /** Format: uuid */
+                callId: string;
+                /** Format: uuid */
+                id: string;
+                joinedAt: string;
+                lastSeenAt: string;
+                leftAt: string | null;
+                sfuSessionId: string | null;
+                /** Format: uuid */
+                userId: string;
+              }[];
+              sessionDescription?: {
+                sdp: string;
+                /** @enum {string} */
+                type: "offer" | "answer";
+              };
+              sfuSessionId?: string | null;
+            };
+          };
+        };
       };
     };
   };
@@ -4042,7 +4557,54 @@ export interface operations {
         headers: {
           [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          "application/json": {
+            data: {
+              call: {
+                billedParticipantMinutes: number;
+                /** Format: uuid */
+                conversationId: string;
+                createdAt: string;
+                deadlineAt: string | null;
+                endedAt: string | null;
+                endReason:
+                  | (
+                      | "completed"
+                      | "missed"
+                      | "declined"
+                      | "insufficient_balance"
+                      | "quota_exhausted"
+                      | "max_duration"
+                      | "error"
+                    )
+                  | null;
+                /** Format: uuid */
+                id: string;
+                initiatorUserId: string | null;
+                /** @enum {string} */
+                media: "audio" | "video";
+                /** Format: uuid */
+                projectId: string;
+                startedAt: string | null;
+                /** @enum {string} */
+                status: "ringing" | "active" | "ended";
+              };
+              participants: {
+                billedMinutes: number;
+                /** Format: uuid */
+                callId: string;
+                /** Format: uuid */
+                id: string;
+                joinedAt: string;
+                lastSeenAt: string;
+                leftAt: string | null;
+                sfuSessionId: string | null;
+                /** Format: uuid */
+                userId: string;
+              }[];
+            } | null;
+          };
+        };
       };
     };
   };
@@ -4985,12 +5547,55 @@ export interface operations {
           "application/json": components["schemas"]["WireError"];
         };
       };
-      /** @description No content */
-      204: {
+      /** @description Success */
+      200: {
         headers: {
           [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          "application/json": {
+            data: {
+              attachments: unknown[];
+              body: string;
+              /** Format: uuid */
+              conversationId: string;
+              createdAt: string;
+              deletedAt: string | null;
+              editedAt: string | null;
+              event: {
+                /** @enum {string} */
+                name:
+                  | "member.added"
+                  | "member.removed"
+                  | "member.role_changed"
+                  | "conversation.updated";
+                params: {
+                  [key: string]: unknown;
+                };
+              } | null;
+              externalId: string;
+              /** Format: uuid */
+              id: string;
+              mentions: string[] | null;
+              quote: components["schemas"]["SchemaDef9"] | null;
+              reactionCounts: {
+                [key: string]: number;
+              };
+              sender: {
+                avatarUrl: string | null;
+                displayName: string | null;
+                externalId: string;
+                /** Format: uuid */
+                id: string;
+              } | null;
+              senderId: string | null;
+              sequence: number;
+              /** @enum {string} */
+              type: "user" | "system";
+              updatedAt: string;
+            };
+          };
+        };
       };
     };
   };
@@ -5266,12 +5871,36 @@ export interface operations {
           "application/json": components["schemas"]["WireError"];
         };
       };
-      /** @description No content */
-      204: {
+      /** @description Success */
+      200: {
         headers: {
           [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          "application/json": {
+            data: {
+              counts: {
+                [key: string]: number;
+              };
+              reaction: {
+                createdAt: string;
+                data: {
+                  [key: string]: unknown;
+                };
+                /** Format: uuid */
+                id: string;
+                score: number;
+                /** Format: uuid */
+                targetId: string;
+                /** @enum {string} */
+                targetType: "activity" | "comment" | "message";
+                type: string;
+                /** Format: uuid */
+                userId: string;
+              } | null;
+            };
+          };
+        };
       };
     };
   };
@@ -6277,7 +6906,7 @@ export interface operations {
               /** Format: uuid */
               id: string;
               mentions: string[] | null;
-              quote: components["schemas"]["SchemaDef9"] | null;
+              quote: components["schemas"]["SchemaDef11"] | null;
               reactionCounts: {
                 [key: string]: number;
               };
@@ -7126,7 +7755,8 @@ export interface operations {
                   | "project.create"
                   | "webhook.deliver"
                   | "call.audio_minute"
-                  | "call.video_minute";
+                  | "call.video_minute"
+                  | "call.extra_participant";
                 monthlyLimit: number | null;
                 monthUsage: number;
                 unitPrice: number | null;
@@ -8327,7 +8957,8 @@ export interface operations {
                 | "project.create"
                 | "webhook.deliver"
                 | "call.audio_minute"
-                | "call.video_minute";
+                | "call.video_minute"
+                | "call.extra_participant";
               amount: number;
               createdAt: string;
               /** Format: uuid */
@@ -8389,7 +9020,8 @@ export interface operations {
                   | "project.create"
                   | "webhook.deliver"
                   | "call.audio_minute"
-                  | "call.video_minute";
+                  | "call.video_minute"
+                  | "call.extra_participant";
                 amount: number;
                 qty: number;
               }[];
