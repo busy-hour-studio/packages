@@ -1,0 +1,31 @@
+{
+  "name": "@busyhour/calls",
+  "version": "0.1.0",
+  "publishConfig": {
+    "access": "public"
+  },
+  "description": "Opt-in voice/video call session, Cloudflare SFU relay, and CallRoom WebSocket heartbeat helper for @busyhour/client.",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "bun run build.ts",
+    "typecheck": "bun check",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@busyhour/client": "workspace:*"
+  },
+  "devDependencies": {
+    "@busyhour/build": "workspace:*"
+  }
+}
