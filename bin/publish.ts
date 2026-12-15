@@ -6,8 +6,8 @@ import { join } from "node:path";
 /**
  * Publishes all public @busyhour/* packages in topological order:
  *   1. `bun pm pack` builds the tarball (rewriting `workspace:*` references).
- *   2. `npm publish <tarball>` uploads using npm's OIDC Trusted Publishing &
- *      `--provenance` support.
+ *   2. `npm publish <tarball>` uploads using npm's OIDC Trusted Publishing
+ *      (pass `--provenance` only when the source repo is public).
  */
 const packages: string[] = [
   "packages/client",
@@ -23,8 +23,7 @@ const flags = new Set(argv);
 const dryRun = flags.has("--dry-run");
 const firstPublish = flags.has("--first");
 const noTag = flags.has("--no-tag") || firstPublish;
-const provenance =
-  !firstPublish && (flags.has("--provenance") || Boolean(process.env.CI));
+const provenance = !firstPublish && flags.has("--provenance");
 const otpArg = argv.find((a) => a.startsWith("--otp="));
 
 async function isPublished(name: string, version: string): Promise<boolean> {
