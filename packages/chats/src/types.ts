@@ -1,7 +1,10 @@
 import type {
   BusyHourSocket,
   ConnectSocketOptions,
+  HttpMethod,
+  OperationOf,
   paths,
+  SuccessResponseOf,
 } from "@busyhour/client";
 
 type JsonBody<
@@ -22,13 +25,9 @@ type QueryOf<
 
 type ResponseOf<
   P extends keyof paths,
-  M extends "get" | "post" | "patch" | "delete",
-  S extends 200 | 201 = 200,
-> = paths[P][M] extends {
-  responses: Record<S, { content: { "application/json": infer R } }>;
-}
-  ? R
-  : never;
+  M extends HttpMethod,
+  _S = unknown,
+> = SuccessResponseOf<OperationOf<P, M>>;
 
 export type CreateConversationInput = JsonBody<"/v1/conversations", "post">;
 export type UpdateConversationInput = JsonBody<
@@ -168,10 +167,7 @@ export interface BusyHourChatsHelper {
   addMessageReaction: (
     messageId: string,
     body: AddMessageReactionInput
-  ) => Promise<
-    | ResponseOf<"/v1/messages/{messageId}/reactions", "post">
-    | ResponseOf<"/v1/messages/{messageId}/reactions", "post", 201>
-  >;
+  ) => Promise<ResponseOf<"/v1/messages/{messageId}/reactions", "post">>;
   removeMessageReaction: (
     messageId: string,
     query: RemoveReactionQuery

@@ -1,4 +1,9 @@
-import type { paths } from "@busyhour/client";
+import type {
+  HttpMethod,
+  OperationOf,
+  paths,
+  SuccessResponseOf,
+} from "@busyhour/client";
 
 type JsonBody<
   P extends keyof paths,
@@ -17,13 +22,9 @@ type QueryOf<P extends keyof paths, M extends "get"> = paths[P][M] extends {
 
 type ResponseOf<
   P extends keyof paths,
-  M extends "get" | "post",
-  S extends 200 | 202 = 200,
-> = paths[P][M] extends {
-  responses: Record<S, { content: { "application/json": infer R } }>;
-}
-  ? R
-  : never;
+  M extends HttpMethod,
+  _S = unknown,
+> = SuccessResponseOf<OperationOf<P, M>>;
 
 export type SendNotificationInput = JsonBody<"/v1/notifications", "post">;
 export type MarkNotificationReadInput = JsonBody<

@@ -1,4 +1,9 @@
-import type { paths } from "@busyhour/client";
+import type {
+  HttpMethod,
+  OperationOf,
+  paths,
+  SuccessResponseOf,
+} from "@busyhour/client";
 
 type JsonBody<
   P extends keyof paths,
@@ -18,13 +23,9 @@ type QueryOf<
 
 type ResponseOf<
   P extends keyof paths,
-  M extends "get" | "post" | "patch" | "delete",
-  S extends 200 | 201 = 200,
-> = paths[P][M] extends {
-  responses: Record<S, { content: { "application/json": infer R } }>;
-}
-  ? R
-  : never;
+  M extends HttpMethod,
+  _S = unknown,
+> = SuccessResponseOf<OperationOf<P, M>>;
 
 export type CreateActivityInput = JsonBody<"/v1/activities", "post">;
 export type UpdateActivityInput = JsonBody<
@@ -99,10 +100,7 @@ export interface BusyHourFeedsHelper {
   addActivityReaction: (
     activityId: string,
     body: AddActivityReactionInput
-  ) => Promise<
-    | ResponseOf<"/v1/activities/{activityId}/reactions", "post">
-    | ResponseOf<"/v1/activities/{activityId}/reactions", "post", 201>
-  >;
+  ) => Promise<ResponseOf<"/v1/activities/{activityId}/reactions", "post">>;
   removeActivityReaction: (
     activityId: string,
     query: RemoveActivityReactionQuery
@@ -114,10 +112,7 @@ export interface BusyHourFeedsHelper {
   addCommentReaction: (
     commentId: string,
     body: AddCommentReactionInput
-  ) => Promise<
-    | ResponseOf<"/v1/comments/{commentId}/reactions", "post">
-    | ResponseOf<"/v1/comments/{commentId}/reactions", "post", 201>
-  >;
+  ) => Promise<ResponseOf<"/v1/comments/{commentId}/reactions", "post">>;
   removeCommentReaction: (
     commentId: string,
     query: RemoveCommentReactionQuery
