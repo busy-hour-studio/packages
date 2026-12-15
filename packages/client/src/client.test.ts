@@ -129,7 +129,7 @@ describe("createBusyHourClient", () => {
     const client = createBusyHourClient({
       baseUrl: "https://api.example.test",
       token: "jwt_ws",
-      WebSocket: MockWebSocket as unknown as typeof WebSocket,
+      WebSocket: MockWebSocket,
     });
 
     const socket = await client.ws.connect("conv_123", { since: 42 });
@@ -160,5 +160,41 @@ describe("createBusyHourClient", () => {
     }
 
     expect(typingUsers).toEqual(["user_9"]);
+  });
+
+  test("ws.connect supports custom createWebSocket factory", async () => {
+    const sent: string[] = [];
+    let receivedUrl = "";
+    let receivedProtocols: string[] = [];
+
+    const client = createBusyHourClient({
+      baseUrl: "https://api.example.test",
+      token: "jwt_custom",
+      createWebSocket: async (url, protocols) => {
+        receivedUrl = url;
+        receivedProtocols = protocols;
+        return Promise.resolve({
+          readyState: 1,
+          addEventListener: () => {
+            // noop
+          },
+          send: (data: string) => {
+            sent.push(data);
+          },
+          close: () => {
+            // noop
+          },
+        });
+      },
+    });
+
+    const socket = await client.ws.connect("conv_rn");
+    socket.send({ event: "typing.stop" });
+
+    expect(receivedUrl).toBe(
+      "wss://api.example.test/v1/conversations/conv_rn/ws"
+    );
+    expect(receivedProtocols).toEqual(["bearer", "jwt_custom"]);
+    expect(sent).toEqual([JSON.stringify({ event: "typing.stop" })]);
   });
 });

@@ -2,12 +2,33 @@ import type { RealtimeClientMessage, RealtimeEvent } from "./generated/ws";
 
 export type TokenProvider = string | (() => string | Promise<string>);
 
+export interface WebSocketLike {
+  readonly readyState: number;
+  send(data: string): void;
+  close(code?: number, reason?: string): void;
+  addEventListener(
+    type: "open" | "close" | "error" | "message",
+    listener: (event: unknown) => void
+  ): void;
+}
+
+export type WebSocketConstructor = new (
+  url: string,
+  protocols?: string | string[]
+) => WebSocketLike;
+
+export type WebSocketFactory = (
+  url: string,
+  protocols: string[]
+) => WebSocketLike | Promise<WebSocketLike>;
+
 export interface ConnectConversationWsOptions {
   baseUrl?: string;
   conversationId: string;
   token: TokenProvider;
   since?: number;
-  WebSocket?: typeof WebSocket;
+  WebSocket?: WebSocketConstructor;
+  createWebSocket?: WebSocketFactory;
   onOpen?: () => void;
   onClose?: (event: CloseEvent) => void;
   onError?: (error: Event | Error) => void;
@@ -57,15 +78,17 @@ export async function resolveToken(provider: TokenProvider): Promise<string> {
 export async function connectConversationWs(
   options: ConnectConversationWsOptions
 ): Promise<BusyHourSocket> {
-  const WsCtor = options.WebSocket ?? globalThis.WebSocket;
   const token = await resolveToken(options.token);
   const url = toWsUrl(
     options.baseUrl ?? DEFAULT_BASE_URL,
     options.conversationId,
     options.since
   );
+  const protocols = ["bearer", token];
 
-  const socket = new WsCtor(url, ["bearer", token]);
+  const socket = options.createWebSocket
+    ? await options.createWebSocket(url, protocols)
+    : new (options.WebSocket ?? globalThis.WebSocket)(url, protocols);
   const anyListeners = new Set<(frame: RealtimeEvent) => void>();
   const typedListeners = new Map<
     RealtimeEventType,
@@ -81,19 +104,23 @@ export async function connectConversationWs(
   });
 
   socket.addEventListener("close", (event) => {
-    options.onClose?.(event);
+    options.onClose?.(event as CloseEvent);
   });
 
   socket.addEventListener("error", (event) => {
-    options.onError?.(event);
+    options.onError?.(event as Event | Error);
   });
 
   socket.addEventListener("message", (event) => {
-    if (typeof event.data !== "string") return;
+    const data =
+      event !== null && typeof event === "object" && "data" in event
+        ? event.data
+        : undefined;
+    if (typeof data !== "string") return;
 
     let parsed: RealtimeEvent;
     try {
-      parsed = JSON.parse(event.data) as RealtimeEvent;
+      parsed = JSON.parse(data) as RealtimeEvent;
     } catch (err) {
       options.onError?.(
         err instanceof Error ? err : new Error("Invalid JSON WebSocket frame")

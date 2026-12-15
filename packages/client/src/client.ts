@@ -6,6 +6,8 @@ import {
   type ConnectConversationWsOptions,
   resolveToken,
   type TokenProvider,
+  type WebSocketConstructor,
+  type WebSocketFactory,
 } from "./ws";
 
 export const DEFAULT_BUSYHOUR_BASE_URL = "https://api.busyhour.id";
@@ -20,7 +22,8 @@ export interface BusyHourClientOptions {
   apiKey?: string;
   token?: TokenProvider;
   fetch?: FetchLike;
-  WebSocket?: typeof WebSocket;
+  WebSocket?: WebSocketConstructor;
+  createWebSocket?: WebSocketFactory;
   headers?: Record<string, string>;
 }
 
@@ -103,7 +106,7 @@ type MethodCall<M extends HttpMethod> = <P extends PathsWithMethod<M>>(
 
 export type ConnectSocketOptions = Omit<
   ConnectConversationWsOptions,
-  "baseUrl" | "conversationId" | "token" | "WebSocket"
+  "baseUrl" | "conversationId" | "token"
 > & {
   token?: TokenProvider;
 };
@@ -267,7 +270,8 @@ export function createBusyHourClient(
           baseUrl,
           conversationId,
           token,
-          WebSocket: options.WebSocket,
+          WebSocket: wsOptions.WebSocket ?? options.WebSocket,
+          createWebSocket: wsOptions.createWebSocket ?? options.createWebSocket,
         });
       },
     },

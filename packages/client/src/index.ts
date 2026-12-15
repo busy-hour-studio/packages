@@ -30,4 +30,7 @@ export {
   type RealtimeEventFor,
   type RealtimeEventType,
   type TokenProvider,
+  type WebSocketConstructor,
+  type WebSocketFactory,
+  type WebSocketLike,
 } from "./ws";
