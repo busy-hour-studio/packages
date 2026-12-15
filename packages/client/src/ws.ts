@@ -1,70 +1,12 @@
-import type { RealtimeClientMessage, RealtimeEvent } from "./generated/ws";
-
-export type TokenProvider = string | (() => string | Promise<string>);
-
-export interface WebSocketLike {
-  readonly readyState: number;
-  send(data: string): void;
-  close(code?: number, reason?: string): void;
-  addEventListener(
-    type: "open" | "close" | "error" | "message",
-    listener: (event: unknown) => void
-  ): void;
-}
-
-export type WebSocketConstructor = new (
-  url: string,
-  protocols?: string | string[]
-) => WebSocketLike;
-
-export type WebSocketFactory = (
-  url: string,
-  protocols: string[]
-) => WebSocketLike | Promise<WebSocketLike>;
-
-export interface WebSocketReconnectOptions {
-  enabled?: boolean;
-  /** Maximum reconnect attempts before giving up (default `Infinity`). */
-  maxRetries?: number;
-  /** Initial backoff delay in ms (default `500`). */
-  baseDelayMs?: number;
-  /** Maximum backoff delay in ms (default `30_000`). */
-  maxDelayMs?: number;
-}
-
-export interface ConnectConversationWsOptions {
-  baseUrl?: string;
-  conversationId: string;
-  token: TokenProvider;
-  since?: number;
-  WebSocket?: WebSocketConstructor;
-  createWebSocket?: WebSocketFactory;
-  /** Opt-in auto-reconnect with exponential backoff + `?since=` gap replay. */
-  reconnect?: boolean | WebSocketReconnectOptions;
-  onOpen?: () => void;
-  onClose?: (event: CloseEvent) => void;
-  onError?: (error: Event | Error) => void;
-  onReconnect?: (attempt: number, since: number | undefined) => void;
-  onEvent?: (event: RealtimeEvent) => void;
-}
-
-export type RealtimeEventType = RealtimeEvent["event"];
-
-export type RealtimeEventFor<E extends RealtimeEventType> = Extract<
-  RealtimeEvent,
-  { event: E }
->;
-
-export interface BusyHourSocket {
-  readonly readyState: number;
-  send: (frame: RealtimeClientMessage) => void;
-  on: <E extends RealtimeEventType>(
-    event: E,
-    listener: (frame: RealtimeEventFor<E>) => void
-  ) => () => void;
-  onAny: (listener: (frame: RealtimeEvent) => void) => () => void;
-  close: (code?: number, reason?: string) => void;
-}
+import type { RealtimeEvent } from "./generated/ws";
+import type {
+  BusyHourSocket,
+  ConnectConversationWsOptions,
+  RealtimeEventType,
+  TokenProvider,
+  WebSocketLike,
+  WebSocketReconnectOptions,
+} from "./types";
 
 const DEFAULT_BASE_URL = "https://api.busyhour.id";
 const DEFAULT_BASE_DELAY_MS = 500;

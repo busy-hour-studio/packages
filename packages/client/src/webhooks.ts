@@ -1,20 +1,7 @@
-export interface ParsedWebhookSignature {
-  timestamp: number;
-  v1: string;
-}
-
-export interface VerifyWebhookSignatureInput {
-  /** Raw request body (unparsed string or bytes, exactly as received). */
-  payload: string | Uint8Array;
-  /** Value of the `x-busyhour-signature` header (`t=<unix>,v1=<hex>`). */
-  signature: string;
-  /** Endpoint signing secret (`whsec_...`). */
-  secret: string;
-  /** Max allowed age in seconds (default `300`). Set `0` to disable age check. */
-  toleranceSeconds?: number;
-  /** Override current time in Unix seconds (for deterministic tests). */
-  nowSeconds?: number;
-}
+import type {
+  ParsedWebhookSignature,
+  VerifyWebhookSignatureInput,
+} from "./types";
 
 const DEFAULT_TOLERANCE_SECONDS = 300;
 const encoder = new TextEncoder();

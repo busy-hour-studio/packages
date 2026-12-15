@@ -1,130 +1,13 @@
 import { BusyHourError, toBusyHourError } from "./errors";
-import type { paths } from "./generated/openapi";
-import {
-  type BusyHourSocket,
-  connectConversationWs,
-  type ConnectConversationWsOptions,
-  resolveToken,
-  type TokenProvider,
-  type WebSocketConstructor,
-  type WebSocketFactory,
-} from "./ws";
+import type {
+  BusyHourClient,
+  BusyHourClientOptions,
+  HttpMethod,
+  MethodCall,
+} from "./types";
+import { connectConversationWs, resolveToken } from "./ws";
 
 export const DEFAULT_BUSYHOUR_BASE_URL = "https://api.busyhour.id";
-
-export type FetchLike = (
-  input: RequestInfo | URL,
-  init?: RequestInit
-) => Promise<Response>;
-
-export interface BusyHourClientOptions {
-  baseUrl?: string;
-  apiKey?: string;
-  token?: TokenProvider;
-  fetch?: FetchLike;
-  WebSocket?: WebSocketConstructor;
-  createWebSocket?: WebSocketFactory;
-  headers?: Record<string, string>;
-}
-
-export type HttpMethod = "get" | "post" | "put" | "patch" | "delete";
-
-export type PathsWithMethod<M extends HttpMethod> = {
-  [P in keyof paths]: paths[P][M] extends Record<string, unknown> ? P : never;
-}[keyof paths];
-
-type OperationOf<P extends keyof paths, M extends HttpMethod> = Exclude<
-  paths[P][M],
-  undefined
->;
-
-type HasRequiredKey<T> = Record<string, never> extends T ? false : true;
-
-type ParamsOf<Op> = Op extends { parameters: infer P } ? P : never;
-
-type PathParamsOf<Op> =
-  ParamsOf<Op> extends { path: infer PP }
-    ? PP extends Record<string, string | number>
-      ? PP
-      : never
-    : never;
-
-type QueryParamsOf<Op> =
-  ParamsOf<Op> extends { query?: infer Q }
-    ? Exclude<Q, undefined> extends Record<string, unknown>
-      ? Exclude<Q, undefined>
-      : never
-    : never;
-
-type BodyOf<Op> = Op extends { requestBody?: infer RB }
-  ? [NonNullable<RB>] extends [never]
-    ? never
-    : NonNullable<RB> extends { content: { "application/json": infer B } }
-      ? B
-      : never
-  : never;
-
-type SuccessStatus = 200 | 201 | 202 | 204;
-
-type SuccessResponseOf<Op> = Op extends { responses: infer R }
-  ? {
-      [S in keyof R & SuccessStatus]: R[S] extends {
-        content: { "application/json": infer D };
-      }
-        ? D
-        : S extends 204
-          ? undefined
-          : never;
-    }[keyof R & SuccessStatus]
-  : unknown;
-
-type RequestParams<Op> = ([PathParamsOf<Op>] extends [never]
-  ? unknown
-  : { path: PathParamsOf<Op> }) &
-  ([QueryParamsOf<Op>] extends [never]
-    ? unknown
-    : HasRequiredKey<QueryParamsOf<Op>> extends true
-      ? { query: QueryParamsOf<Op> }
-      : { query?: QueryParamsOf<Op> });
-
-export type RequestOptions<Op> = {
-  headers?: Record<string, string>;
-  signal?: AbortSignal;
-} & ([keyof RequestParams<Op>] extends [never]
-  ? { params?: never }
-  : HasRequiredKey<RequestParams<Op>> extends true
-    ? { params: RequestParams<Op> }
-    : { params?: RequestParams<Op> }) &
-  ([BodyOf<Op>] extends [never] ? { body?: never } : { body: BodyOf<Op> });
-
-type MethodCall<M extends HttpMethod> = <P extends PathsWithMethod<M>>(
-  path: P,
-  ...args: HasRequiredKey<RequestOptions<OperationOf<P, M>>> extends true
-    ? [options: RequestOptions<OperationOf<P, M>>]
-    : [options?: RequestOptions<OperationOf<P, M>>]
-) => Promise<SuccessResponseOf<OperationOf<P, M>>>;
-
-export type ConnectSocketOptions = Omit<
-  ConnectConversationWsOptions,
-  "baseUrl" | "conversationId" | "token"
-> & {
-  token?: TokenProvider;
-};
-
-export interface BusyHourClient {
-  readonly baseUrl: string;
-  readonly GET: MethodCall<"get">;
-  readonly POST: MethodCall<"post">;
-  readonly PUT: MethodCall<"put">;
-  readonly PATCH: MethodCall<"patch">;
-  readonly DELETE: MethodCall<"delete">;
-  readonly ws: {
-    connect: (
-      conversationId: string,
-      options?: ConnectSocketOptions
-    ) => Promise<BusyHourSocket>;
-  };
-}
 
 function buildUrl(
   baseUrl: string,

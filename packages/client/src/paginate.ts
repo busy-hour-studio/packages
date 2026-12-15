@@ -1,10 +1,4 @@
-export interface CursorPage<T, C extends string | number = string> {
-  data: T[];
-  meta: {
-    nextCursor: C | null;
-    hasMore: boolean;
-  };
-}
+import type { CursorPage } from "./types";
 
 /**
  * Iterate over cursor-paginated pages (`{ data, meta: { nextCursor, hasMore } }`).
