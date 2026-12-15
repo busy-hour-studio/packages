@@ -23,6 +23,7 @@
   ],
   "scripts": {
     "codegen": "bun run scripts/codegen.ts",
+    "prepare": "bun run codegen",
     "prebuild": "bun run codegen",
     "build": "bun run build.ts",
     "typecheck": "bun check",
