@@ -1,43 +1,13 @@
 import {
   type CallRealtimeEvent,
   DEFAULT_BUSYHOUR_BASE_URL,
-  type TokenProvider,
-  type WebSocketConstructor,
-  type WebSocketFactory,
   type WebSocketLike,
 } from "@busyhour/client";
-
-export type CallRealtimeEventType = CallRealtimeEvent["event"];
-
-export type CallRealtimeEventFor<E extends CallRealtimeEventType> = Extract<
-  CallRealtimeEvent,
-  { event: E }
->;
-
-export interface ConnectCallWsOptions {
-  baseUrl?: string;
-  callId: string;
-  token: TokenProvider;
-  /** Interval in ms between `"ping"` heartbeat frames (default `20_000`, `0` disables). */
-  heartbeatMs?: number;
-  WebSocket?: WebSocketConstructor;
-  createWebSocket?: WebSocketFactory;
-  onOpen?: () => void;
-  onClose?: (event: CloseEvent) => void;
-  onError?: (error: Event | Error) => void;
-  onEvent?: (event: CallRealtimeEvent) => void;
-}
-
-export interface BusyHourCallSocket {
-  readonly readyState: number;
-  ping: () => void;
-  on: <E extends CallRealtimeEventType>(
-    event: E,
-    listener: (frame: CallRealtimeEventFor<E>) => void
-  ) => () => void;
-  onAny: (listener: (frame: CallRealtimeEvent) => void) => () => void;
-  close: (code?: number, reason?: string) => void;
-}
+import type {
+  BusyHourCallSocket,
+  CallRealtimeEventType,
+  ConnectCallWsOptions,
+} from "./types";
 
 const DEFAULT_HEARTBEAT_MS = 20_000;
 

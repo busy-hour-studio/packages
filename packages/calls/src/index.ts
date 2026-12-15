@@ -1,19 +1,26 @@
-export {
-  connectCallWs,
-  type BusyHourCallSocket,
-  type CallRealtimeEventFor,
-  type CallRealtimeEventType,
-  type ConnectCallWsOptions,
-} from "./call-ws";
-export {
-  createCallsClient,
-  msUntilDeadline,
-  type AddCallTracksInput,
-  type BusyHourCallsHelper,
-  type CloseCallTracksInput,
-  type ConnectCallSocketOptions,
-  type JoinCallInput,
-  type RenegotiateCallInput,
-  type StartCallInput,
-  type TurnCredentialsInput,
-} from "./calls";
+export { connectCallWs } from "./call-ws";
+export { createCallsClient, msUntilDeadline } from "./calls";
+export { createRtcPeerConnection } from "./rtc";
+export type {
+  AddCallTracksInput,
+  BusyHourCallsHelper,
+  BusyHourCallSocket,
+  CallRealtimeEventFor,
+  CallRealtimeEventType,
+  CallsClientOptions,
+  CloseCallTracksInput,
+  ConnectCallSocketOptions,
+  ConnectCallWsOptions,
+  CreateCallPeerOptions,
+  CreateRtcPeerOptions,
+  JoinCallInput,
+  RenegotiateCallInput,
+  RtcConfigurationLike,
+  RtcIceServerLike,
+  RtcPeerConnectionConstructor,
+  RtcPeerConnectionFactory,
+  RtcPeerConnectionLike,
+  RtcSessionDescriptionLike,
+  StartCallInput,
+  TurnCredentialsInput,
+} from "./types";

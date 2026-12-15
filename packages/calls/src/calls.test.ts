@@ -1,6 +1,11 @@
 import { createBusyHourClient } from "@busyhour/client";
 import { describe, expect, test } from "bun:test";
-import { createCallsClient, msUntilDeadline } from "./index";
+import {
+  createCallsClient,
+  msUntilDeadline,
+  type RtcConfigurationLike,
+  type RtcPeerConnectionLike,
+} from "./index";
 
 describe("@busyhour/calls", () => {
   test("startCall posts to /v1/conversations/{conversationId}/calls", async () => {
@@ -137,5 +142,83 @@ describe("@busyhour/calls", () => {
         Date.parse("2026-12-15T12:00:00Z")
       )
     ).toBe(0);
+  });
+
+  test("createPeerConnection supports custom RTCPeerConnection and TURN fetch", async () => {
+    let receivedConfig: RtcConfigurationLike | undefined;
+
+    class MockRtcPeer implements RtcPeerConnectionLike {
+      readonly localDescription = null;
+
+      constructor(config?: RtcConfigurationLike) {
+        receivedConfig = config;
+      }
+
+      createOffer() {
+        return Promise.resolve({ type: "offer" as const, sdp: "v=0" });
+      }
+
+      createAnswer() {
+        return Promise.resolve({ type: "answer" as const, sdp: "v=0" });
+      }
+
+      setLocalDescription() {
+        return Promise.resolve();
+      }
+
+      setRemoteDescription() {
+        return Promise.resolve();
+      }
+
+      close() {
+        // noop
+      }
+    }
+
+    const client = createBusyHourClient({
+      baseUrl: "https://api.example.test",
+      token: "jwt_call",
+      fetch: () =>
+        Promise.resolve(
+          new Response(
+            JSON.stringify({
+              data: {
+                iceServers: [
+                  {
+                    urls: ["turn:turn.example.test:3478"],
+                    username: "u",
+                    credential: "p",
+                  },
+                ],
+              },
+            }),
+            { status: 200, headers: { "content-type": "application/json" } }
+          )
+        ),
+    });
+
+    const calls = createCallsClient(client, {
+      RTCPeerConnection: MockRtcPeer,
+    });
+
+    const peer = await calls.createPeerConnection({ callId: "call_1" });
+    expect(peer).toBeInstanceOf(MockRtcPeer);
+    expect(receivedConfig?.iceServers).toEqual([
+      {
+        urls: ["turn:turn.example.test:3478"],
+        username: "u",
+        credential: "p",
+      },
+    ]);
+
+    let factoryCalled = false;
+    const customPeer = await calls.createPeerConnection({
+      createPeerConnection: () => {
+        factoryCalled = true;
+        return new MockRtcPeer();
+      },
+    });
+    expect(factoryCalled).toBe(true);
+    customPeer.close();
   });
 });
