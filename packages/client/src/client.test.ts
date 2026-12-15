@@ -1,5 +1,12 @@
 import { describe, expect, test } from "bun:test";
-import { BusyHourError, createBusyHourClient, isBusyHourError } from "./index";
+import {
+  BusyHourError,
+  createBusyHourClient,
+  isBusyHourError,
+  paginate,
+  paginateItems,
+  verifyWebhookSignature,
+} from "./index";
 
 describe("createBusyHourClient", () => {
   test("injects x-api-key and async bearer token on HTTP requests", async () => {
@@ -196,5 +203,181 @@ describe("createBusyHourClient", () => {
     );
     expect(receivedProtocols).toEqual(["bearer", "jwt_custom"]);
     expect(sent).toEqual([JSON.stringify({ event: "typing.stop" })]);
+  });
+
+  test("ws.connect auto-reconnects with ?since=<lastSequence> when opted in", async () => {
+    const urls: string[] = [];
+    const perConnectionListeners: Map<string, Set<(ev: unknown) => void>>[] =
+      [];
+    const reconnects: { attempt: number; since: number | undefined }[] = [];
+
+    const client = createBusyHourClient({
+      baseUrl: "https://api.example.test",
+      token: "jwt_rec",
+      createWebSocket: (url) => {
+        urls.push(url);
+        const listeners = new Map<string, Set<(ev: unknown) => void>>();
+        perConnectionListeners.push(listeners);
+
+        return {
+          readyState: 1,
+          addEventListener(type, listener) {
+            let set = listeners.get(type);
+            if (!set) {
+              set = new Set();
+              listeners.set(type, set);
+            }
+            set.add(listener);
+          },
+          send: () => {
+            // noop
+          },
+          close: () => {
+            // noop
+          },
+        };
+      },
+    });
+
+    const socket = await client.ws.connect("conv_rec", {
+      since: 10,
+      reconnect: { baseDelayMs: 5, maxDelayMs: 10, maxRetries: 2 },
+      onReconnect: (attempt, since) => {
+        reconnects.push({ attempt, since });
+      },
+    });
+
+    const firstListeners = perConnectionListeners[0];
+    for (const h of firstListeners?.get("message") ?? []) {
+      h({
+        data: JSON.stringify({
+          v: 1,
+          conversationId: "conv_rec",
+          at: "2026-12-10T09:00:00Z",
+          sequence: 15,
+          event: "typing.start",
+          payload: { userId: "u1" },
+        }),
+      });
+    }
+
+    for (const h of firstListeners?.get("close") ?? []) {
+      h({ code: 1006, reason: "network drop", wasClean: false });
+    }
+
+    await new Promise((resolve) => setTimeout(resolve, 30));
+
+    expect(urls).toEqual([
+      "wss://api.example.test/v1/conversations/conv_rec/ws?since=10",
+      "wss://api.example.test/v1/conversations/conv_rec/ws?since=15",
+    ]);
+    expect(reconnects).toEqual([{ attempt: 1, since: 15 }]);
+
+    socket.close();
+    const secondListeners = perConnectionListeners[1];
+    for (const h of secondListeners?.get("close") ?? []) {
+      h({ code: 1000, reason: "normal", wasClean: true });
+    }
+    await new Promise((resolve) => setTimeout(resolve, 25));
+    expect(urls).toHaveLength(2);
+  });
+});
+
+describe("paginate", () => {
+  test("iterates pages and items until hasMore is false", async () => {
+    const pages = new Map<
+      string | undefined,
+      { data: number[]; meta: { nextCursor: string | null; hasMore: boolean } }
+    >([
+      [undefined, { data: [1, 2], meta: { nextCursor: "c1", hasMore: true } }],
+      ["c1", { data: [3], meta: { nextCursor: null, hasMore: false } }],
+    ]);
+
+    const collectedPages: number[][] = [];
+    for await (const page of paginate((cursor) => {
+      const hit = pages.get(cursor);
+      if (!hit) throw new Error("unexpected cursor");
+      return Promise.resolve(hit);
+    })) {
+      collectedPages.push(page);
+    }
+
+    const collectedItems: number[] = [];
+    for await (const item of paginateItems((cursor) => {
+      const hit = pages.get(cursor);
+      if (!hit) throw new Error("unexpected cursor");
+      return Promise.resolve(hit);
+    })) {
+      collectedItems.push(item);
+    }
+
+    expect(collectedPages).toEqual([[1, 2], [3]]);
+    expect(collectedItems).toEqual([1, 2, 3]);
+  });
+});
+
+describe("verifyWebhookSignature", () => {
+  async function sign(secret: string, timestamp: number, rawBody: string) {
+    const encoder = new TextEncoder();
+    const key = await crypto.subtle.importKey(
+      "raw",
+      encoder.encode(secret),
+      { name: "HMAC", hash: "SHA-256" },
+      false,
+      ["sign"]
+    );
+    const mac = await crypto.subtle.sign(
+      "HMAC",
+      key,
+      encoder.encode(`${timestamp}.${rawBody}`)
+    );
+    const hex = [...new Uint8Array(mac)]
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+    return `t=${timestamp},v1=${hex}`;
+  }
+
+  test("verifies valid signature and rejects tampering, wrong secret, or stale timestamp", async () => {
+    const secret = "whsec_test_secret";
+    const body = JSON.stringify({ event: "message.created", id: "m1" });
+    const ts = 1_700_000_000;
+    const header = await sign(secret, ts, body);
+
+    expect(
+      await verifyWebhookSignature({
+        payload: body,
+        signature: header,
+        secret,
+        nowSeconds: ts + 60,
+      })
+    ).toBe(true);
+
+    expect(
+      await verifyWebhookSignature({
+        payload: `${body} `,
+        signature: header,
+        secret,
+        nowSeconds: ts + 60,
+      })
+    ).toBe(false);
+
+    expect(
+      await verifyWebhookSignature({
+        payload: body,
+        signature: header,
+        secret: "whsec_wrong",
+        nowSeconds: ts + 60,
+      })
+    ).toBe(false);
+
+    expect(
+      await verifyWebhookSignature({
+        payload: body,
+        signature: header,
+        secret,
+        toleranceSeconds: 300,
+        nowSeconds: ts + 301,
+      })
+    ).toBe(false);
   });
 });

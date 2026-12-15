@@ -23,6 +23,13 @@ export type {
   RealtimeClientMessage,
   RealtimeEvent,
 } from "./generated/ws";
+export { paginate, paginateItems, type CursorPage } from "./paginate";
+export {
+  parseWebhookSignatureHeader,
+  verifyWebhookSignature,
+  type ParsedWebhookSignature,
+  type VerifyWebhookSignatureInput,
+} from "./webhooks";
 export {
   connectConversationWs,
   type BusyHourSocket,
@@ -33,4 +40,5 @@ export {
   type WebSocketConstructor,
   type WebSocketFactory,
   type WebSocketLike,
+  type WebSocketReconnectOptions,
 } from "./ws";
