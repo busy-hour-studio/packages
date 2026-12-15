@@ -57,4 +57,14 @@ async function buildAll(
 
 await buildAll(["tools/build"], "series", "tools");
 await buildAll(["packages/client"], "parallel", "tier 1");
-await buildAll(["packages/calls", "packages/chats"], "parallel", "tier 2");
+await buildAll(
+  [
+    "packages/calls",
+    "packages/chats",
+    "packages/feeds",
+    "packages/notifications",
+    "packages/users",
+  ],
+  "parallel",
+  "tier 2"
+);

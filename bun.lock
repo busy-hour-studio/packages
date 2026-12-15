@@ -50,6 +50,36 @@
         "openapi-typescript": "^7.6.1",
       },
     },
+    "packages/feeds": {
+      "name": "@busyhour/feeds",
+      "version": "0.1.0",
+      "dependencies": {
+        "@busyhour/client": "workspace:*",
+      },
+      "devDependencies": {
+        "@busyhour/build": "workspace:*",
+      },
+    },
+    "packages/notifications": {
+      "name": "@busyhour/notifications",
+      "version": "0.1.0",
+      "dependencies": {
+        "@busyhour/client": "workspace:*",
+      },
+      "devDependencies": {
+        "@busyhour/build": "workspace:*",
+      },
+    },
+    "packages/users": {
+      "name": "@busyhour/users",
+      "version": "0.1.0",
+      "dependencies": {
+        "@busyhour/client": "workspace:*",
+      },
+      "devDependencies": {
+        "@busyhour/build": "workspace:*",
+      },
+    },
     "tools/build": {
       "name": "@busyhour/build",
       "version": "0.1.0",
@@ -100,6 +130,12 @@
     "@busyhour/chats": ["@busyhour/chats@workspace:packages/chats"],
 
     "@busyhour/client": ["@busyhour/client@workspace:packages/client"],
+
+    "@busyhour/feeds": ["@busyhour/feeds@workspace:packages/feeds"],
+
+    "@busyhour/notifications": ["@busyhour/notifications@workspace:packages/notifications"],
+
+    "@busyhour/users": ["@busyhour/users@workspace:packages/users"],
 
     "@cacheable/memory": ["@cacheable/memory@2.2.0", "", { "dependencies": { "@cacheable/utils": "^2.5.0", "@keyv/bigmap": "^1.3.1", "hookified": "^1.15.1", "keyv": "^5.6.0" } }, "sha512-CTLKqLItRCEixEAewD3/j9DB3/o96gpTPD4eJ1v+DGOlxZRZncRQkGYqqnAGCscYd6RNeXfGeiuCphsPtqyIfQ=="],
 
