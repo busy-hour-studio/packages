@@ -292,7 +292,12 @@ export interface WireError {
       | "UPGRADE_REQUIRED"
       | "RATE_LIMITED"
       | "PAYLOAD_TOO_LARGE"
-      | "ORIGIN_NOT_ALLOWED";
+      | "ORIGIN_NOT_ALLOWED"
+      | "CALL_NOT_FOUND"
+      | "CALL_ALREADY_ACTIVE"
+      | "CALL_ALREADY_ENDED"
+      | "CALL_PARTICIPANT_LIMIT_REACHED"
+      | "CALL_NOT_AVAILABLE";
     message: string;
   };
 }

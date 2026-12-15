@@ -129,6 +129,134 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/v1/calls/{callId}/decline": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["post-v1-calls-CallId-decline"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/calls/{callId}/end": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["post-v1-calls-CallId-end"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/calls/{callId}/join": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["post-v1-calls-CallId-join"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/calls/{callId}/leave": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["post-v1-calls-CallId-leave"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/calls/{callId}/sfu/renegotiate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put: operations["put-v1-calls-CallId-sfu-renegotiate"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/calls/{callId}/sfu/tracks": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["post-v1-calls-CallId-sfu-tracks"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/calls/{callId}/sfu/tracks/close": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put: operations["put-v1-calls-CallId-sfu-tracks-close"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/calls/{callId}/turn": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["post-v1-calls-CallId-turn"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/v1/comments/{commentId}": {
     parameters: {
       query?: never;
@@ -201,6 +329,38 @@ export interface paths {
     head?: never;
     /** Update a conversation. */
     patch: operations["patch-v1-conversations-ConversationId"];
+    trace?: never;
+  };
+  "/v1/conversations/{conversationId}/calls": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["post-v1-conversations-ConversationId-calls"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/conversations/{conversationId}/calls/active": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["get-v1-conversations-ConversationId-calls-active"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   "/v1/conversations/{conversationId}/delivered": {
@@ -1977,7 +2137,12 @@ export interface components {
           | "UPGRADE_REQUIRED"
           | "RATE_LIMITED"
           | "PAYLOAD_TOO_LARGE"
-          | "ORIGIN_NOT_ALLOWED";
+          | "ORIGIN_NOT_ALLOWED"
+          | "CALL_NOT_FOUND"
+          | "CALL_ALREADY_ACTIVE"
+          | "CALL_ALREADY_ENDED"
+          | "CALL_PARTICIPANT_LIMIT_REACHED"
+          | "CALL_NOT_AVAILABLE";
         message: string;
       };
     };
@@ -2017,7 +2182,12 @@ export interface components {
       | "UPGRADE_REQUIRED"
       | "RATE_LIMITED"
       | "PAYLOAD_TOO_LARGE"
-      | "ORIGIN_NOT_ALLOWED";
+      | "ORIGIN_NOT_ALLOWED"
+      | "CALL_NOT_FOUND"
+      | "CALL_ALREADY_ACTIVE"
+      | "CALL_ALREADY_ENDED"
+      | "CALL_PARTICIPANT_LIMIT_REACHED"
+      | "CALL_NOT_AVAILABLE";
   };
   responses: never;
   parameters: never;
@@ -2922,6 +3092,238 @@ export interface operations {
       };
     };
   };
+  "post-v1-calls-CallId-decline": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        callId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Wire error ({ error: { code, message } }) */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["WireError"];
+        };
+      };
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  "post-v1-calls-CallId-end": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        callId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Wire error ({ error: { code, message } }) */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["WireError"];
+        };
+      };
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  "post-v1-calls-CallId-join": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        callId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Wire error ({ error: { code, message } }) */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["WireError"];
+        };
+      };
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  "post-v1-calls-CallId-leave": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        callId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Wire error ({ error: { code, message } }) */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["WireError"];
+        };
+      };
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  "put-v1-calls-CallId-sfu-renegotiate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        callId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Wire error ({ error: { code, message } }) */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["WireError"];
+        };
+      };
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  "post-v1-calls-CallId-sfu-tracks": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        callId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Wire error ({ error: { code, message } }) */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["WireError"];
+        };
+      };
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  "put-v1-calls-CallId-sfu-tracks-close": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        callId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Wire error ({ error: { code, message } }) */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["WireError"];
+        };
+      };
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  "post-v1-calls-CallId-turn": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        callId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Wire error ({ error: { code, message } }) */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["WireError"];
+        };
+      };
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   "get-v1-comments-CommentId": {
     parameters: {
       query?: never;
@@ -3583,6 +3985,64 @@ export interface operations {
             };
           };
         };
+      };
+    };
+  };
+  "post-v1-conversations-ConversationId-calls": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        conversationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Wire error ({ error: { code, message } }) */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["WireError"];
+        };
+      };
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  "get-v1-conversations-ConversationId-calls-active": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        conversationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Wire error ({ error: { code, message } }) */
+      "4XX": {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["WireError"];
+        };
+      };
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
     };
   };
@@ -5873,6 +6333,7 @@ export interface operations {
             data: {
               activities: boolean;
               auto_notifications: boolean;
+              calls: boolean;
               comments: boolean;
               message_encryption: boolean;
               messaging: boolean;
@@ -5899,6 +6360,7 @@ export interface operations {
           features: {
             activities?: boolean;
             auto_notifications?: boolean;
+            calls?: boolean;
             comments?: boolean;
             message_encryption?: boolean;
             messaging?: boolean;
@@ -5928,6 +6390,7 @@ export interface operations {
             data: {
               activities: boolean;
               auto_notifications: boolean;
+              calls: boolean;
               comments: boolean;
               message_encryption: boolean;
               messaging: boolean;
@@ -6661,7 +7124,9 @@ export interface operations {
                   | "reaction.create"
                   | "user.mau"
                   | "project.create"
-                  | "webhook.deliver";
+                  | "webhook.deliver"
+                  | "call.audio_minute"
+                  | "call.video_minute";
                 monthlyLimit: number | null;
                 monthUsage: number;
                 unitPrice: number | null;
@@ -7245,6 +7710,8 @@ export interface operations {
                 | "user.unmuted"
                 | "user.followed"
                 | "user.unfollowed"
+                | "call.started"
+                | "call.ended"
               )[];
               /** Format: uuid */
               id: string;
@@ -7292,6 +7759,8 @@ export interface operations {
             | "user.unmuted"
             | "user.followed"
             | "user.unfollowed"
+            | "call.started"
+            | "call.ended"
           )[];
           /** Format: uri */
           url: string;
@@ -7334,6 +7803,8 @@ export interface operations {
                 | "user.unmuted"
                 | "user.followed"
                 | "user.unfollowed"
+                | "call.started"
+                | "call.ended"
               )[];
               /** Format: uuid */
               id: string;
@@ -7432,6 +7903,8 @@ export interface operations {
                 | "user.unmuted"
                 | "user.followed"
                 | "user.unfollowed"
+                | "call.started"
+                | "call.ended"
               )[];
               /** Format: uuid */
               id: string;
@@ -7501,7 +7974,9 @@ export interface operations {
                 | "user.muted"
                 | "user.unmuted"
                 | "user.followed"
-                | "user.unfollowed";
+                | "user.unfollowed"
+                | "call.started"
+                | "call.ended";
               /** Format: uuid */
               id: string;
               lastError: string | null;
@@ -7630,7 +8105,9 @@ export interface operations {
                 | "user.muted"
                 | "user.unmuted"
                 | "user.followed"
-                | "user.unfollowed";
+                | "user.unfollowed"
+                | "call.started"
+                | "call.ended";
               /** Format: uuid */
               id: string;
               lastError: string | null;
@@ -7694,6 +8171,8 @@ export interface operations {
                 | "user.unmuted"
                 | "user.followed"
                 | "user.unfollowed"
+                | "call.started"
+                | "call.ended"
               )[];
               /** Format: uuid */
               id: string;
@@ -7846,7 +8325,9 @@ export interface operations {
                 | "reaction.create"
                 | "user.mau"
                 | "project.create"
-                | "webhook.deliver";
+                | "webhook.deliver"
+                | "call.audio_minute"
+                | "call.video_minute";
               amount: number;
               createdAt: string;
               /** Format: uuid */
@@ -7906,7 +8387,9 @@ export interface operations {
                   | "reaction.create"
                   | "user.mau"
                   | "project.create"
-                  | "webhook.deliver";
+                  | "webhook.deliver"
+                  | "call.audio_minute"
+                  | "call.video_minute";
                 amount: number;
                 qty: number;
               }[];
