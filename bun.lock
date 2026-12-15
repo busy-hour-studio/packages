@@ -21,6 +21,26 @@
         "typescript-eslint": "^8.73.0",
       },
     },
+    "packages/calls": {
+      "name": "@busyhour/calls",
+      "version": "0.1.0",
+      "dependencies": {
+        "@busyhour/client": "workspace:*",
+      },
+      "devDependencies": {
+        "@busyhour/build": "workspace:*",
+      },
+    },
+    "packages/chats": {
+      "name": "@busyhour/chats",
+      "version": "0.1.0",
+      "dependencies": {
+        "@busyhour/client": "workspace:*",
+      },
+      "devDependencies": {
+        "@busyhour/build": "workspace:*",
+      },
+    },
     "packages/client": {
       "name": "@busyhour/client",
       "version": "0.1.0",
@@ -74,6 +94,10 @@
     "@babel/types": ["@babel/types@7.29.18", "", { "dependencies": { "@babel/helper-string-parser": "^7.29.17", "@babel/helper-validator-identifier": "^7.29.17" } }, "sha512-mE7CnaDw8d6YZeACu9N6OVAI/XJ0G4QmWGBfQ0jC+1UOvZheAwPeygLhDZ1sCce9lR4q/NuCfa4r6Jqs86Mgcg=="],
 
     "@busyhour/build": ["@busyhour/build@workspace:tools/build"],
+
+    "@busyhour/calls": ["@busyhour/calls@workspace:packages/calls"],
+
+    "@busyhour/chats": ["@busyhour/chats@workspace:packages/chats"],
 
     "@busyhour/client": ["@busyhour/client@workspace:packages/client"],
 
