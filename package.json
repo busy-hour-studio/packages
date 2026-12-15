@@ -15,9 +15,15 @@
     "build": "bun run bin/build.ts",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "changeset": "changeset",
+    "version-packages": "changeset version && bun install --lockfile-only",
+    "release": "bun run build && bun run bin/publish.ts",
+    "release:dry-run": "bun run build && bun run bin/publish.ts --dry-run",
+    "publish:first": "bun run build && bun run bin/publish.ts --first"
   },
   "devDependencies": {
+    "@changesets/cli": "^3.1.0",
     "@commitlint/cli": "^21.2.4",
     "@commitlint/config-conventional": "^21.2.4",
     "@eslint/js": "^10.0.1",

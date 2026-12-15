@@ -7,6 +7,11 @@
   "description": "Opt-in end-user profiles, block/mute safety, project user management, and session minting helper for @busyhour/client.",
   "type": "module",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/busy-hour-studio/packages.git",
+    "directory": "packages/users"
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",

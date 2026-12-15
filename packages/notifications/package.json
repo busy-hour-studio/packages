@@ -7,6 +7,11 @@
   "description": "Opt-in in-app inbox, FCM device tokens, and server notification trigger helper for @busyhour/client.",
   "type": "module",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/busy-hour-studio/packages.git",
+    "directory": "packages/notifications"
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",

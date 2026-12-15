@@ -7,6 +7,11 @@
   "description": "Opt-in voice/video call session, Cloudflare SFU relay, and CallRoom WebSocket heartbeat helper for @busyhour/client.",
   "type": "module",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/busy-hour-studio/packages.git",
+    "directory": "packages/calls"
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",

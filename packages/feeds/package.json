@@ -7,6 +7,11 @@
   "description": "Opt-in activity feeds, comments, reactions, and social follow helper for @busyhour/client.",
   "type": "module",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/busy-hour-studio/packages.git",
+    "directory": "packages/feeds"
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",

@@ -7,6 +7,11 @@
   "description": "Typed TypeScript REST and WebSocket client for the BusyHour API, generated from /v1/openapi.json and /v1/ws.json.",
   "type": "module",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/busy-hour-studio/packages.git",
+    "directory": "packages/client"
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",

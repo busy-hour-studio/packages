@@ -7,6 +7,11 @@
   "description": "Opt-in conversations, messages, receipts, reactions, and realtime WebSocket helper for @busyhour/client.",
   "type": "module",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/busy-hour-studio/packages.git",
+    "directory": "packages/chats"
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
